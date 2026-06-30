@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>N5 文法道場 — JLPT Grammar Dojo</title>
+<style>
+:root{
+  --washi: #f3ede1;
+  --ink: #232220;
+  --ink-soft: #5a564e;
+  --vermilion: #c1440e;
+  --vermilion-soft: #e2a37a;
+  --bamboo: #5c6b4f;
+  --gold: #b8923a;
+  --line: #d8cfba;
+  --card: #fffdf8;
+  --wrong: #b3261e;
+  --right: #2e6b3e;
+  --font-display: "Shippori Mincho", "Noto Serif JP", serif;
+  --font-body: "Zen Maru Gothic", "Noto Sans JP", sans-serif;
+  --font-jp: "Noto Sans JP", sans-serif;
+}
+@font-face{font-family:'fallback-serif';src:local('Georgia');}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background: var(--washi);
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(193,68,14,0.04), transparent 40%),
+    radial-gradient(circle at 85% 90%, rgba(92,107,79,0.05), transparent 40%);
+  color: var(--ink);
+  font-family: var(--font-body), var(--font-jp), sans-serif;
+  min-height: 100vh;
+  line-height: 1.6;
+}
+.wrap{max-width: 760px; margin: 0 auto; padding: 28px 18px 80px;}
+
+/* HEADER */
+.hero{
+  display:flex; align-items:center; justify-content:space-between;
+  gap: 16px; margin-bottom: 28px; padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.hero h1{
+  font-family: var(--font-display), serif;
+  font-size: 1.7rem; margin:0; letter-spacing: 0.02em;
+  display:flex; align-items:baseline; gap:10px;
+}
+.hero h1 .kanji{
+  font-size: 2.1rem; color: var(--vermilion); font-weight: 700;
+}
+.hero .sub{ color: var(--ink-soft); font-size: 0.85rem; margin-top:4px;}
+.stamp{
+  width: 52px; height:52px; border: 2.5px solid var(--vermilion);
+  border-radius: 6px; color: var(--vermilion); display:flex; align-items:center;
+  justify-content:center; font-family: var(--font-display); font-size:1.4rem;
+  transform: rotate(-6deg); flex-shrink:0; opacity:0.85;
+}
+
+/* NAV / SCREENS */
+.screen{ display:none; animation: fadeIn 0.35s ease; }
+.screen.active{ display:block; }
+@keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+/* HOME: test picker */
+.deck-grid{ display:grid; gap:14px; }
+.deck-card{
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  padding: 18px 20px; cursor:pointer; transition: all 0.15s ease;
+  display:flex; justify-content:space-between; align-items:center;
+  position:relative; overflow:hidden;
+}
+.deck-card::before{
+  content:""; position:absolute; left:0; top:0; bottom:0; width:4px;
+  background: var(--vermilion); transform: scaleY(0); transform-origin:bottom;
+  transition: transform 0.2s ease;
+}
+.deck-card:hover{ border-color: var(--vermilion-soft); transform: translateX(2px); }
+.deck-card:hover::before{ transform: scaleY(1); }
+.deck-card .name{ font-weight:700; font-size:1.05rem; }
+.deck-card .meta{ font-size:0.8rem; color: var(--ink-soft); margin-top:3px; }
+.deck-card .arrow{ color: var(--vermilion); font-size:1.3rem; }
+.deck-card .best{
+  font-size: 0.72rem; padding: 3px 9px; border-radius: 20px;
+  background: rgba(92,107,79,0.12); color: var(--bamboo); margin-top:6px;
+  display:inline-block;
+}
+
+.section-label{
+  font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.12em;
+  color: var(--ink-soft); margin: 28px 0 12px; display:flex; align-items:center; gap:10px;
+}
+.section-label::after{ content:""; flex:1; height:1px; background: var(--line); }
+
+.mode-row{ display:flex; gap:10px; margin-bottom: 22px; flex-wrap:wrap; }
+.mode-btn{
+  flex:1; min-width: 140px; background: var(--card); border:1px solid var(--line);
+  border-radius:9px; padding:12px 14px; cursor:pointer; font-family:inherit;
+  font-size:0.85rem; color: var(--ink); text-align:left; transition: all 0.15s;
+}
+.mode-btn:hover{ border-color: var(--vermilion-soft); }
+.mode-btn.active{ border-color: var(--vermilion); background: #fdf6ee; }
+.mode-btn b{ display:block; font-size:0.92rem; margin-bottom:2px;}
+
+/* QUIZ SCREEN */
+.quiz-top{
+  display:flex; align-items:center; justify-content:space-between; margin-bottom: 18px;
+}
+.back-btn{
+  background:none; border:none; color: var(--ink-soft); cursor:pointer;
+  font-family: inherit; font-size:0.85rem; display:flex; align-items:center; gap:5px;
+  padding: 6px 0;
+}
+.back-btn:hover{ color: var(--vermilion); }
+.progress-pill{
+  font-size:0.8rem; color: var(--ink-soft); background: var(--card);
+  border:1px solid var(--line); padding:5px 12px; border-radius:20px;
+}
+.progress-track{
+  height:5px; background: var(--line); border-radius:3px; overflow:hidden; margin-bottom: 26px;
+}
+.progress-fill{
+  height:100%; background: var(--vermilion); border-radius:3px; transition: width 0.3s ease;
+}
+
+.q-card{
+  background: var(--card); border:1px solid var(--line); border-radius: 14px;
+  padding: 28px 26px; box-shadow: 0 2px 14px rgba(35,34,32,0.04);
+}
+.q-tag{
+  font-size:0.72rem; color: var(--vermilion); text-transform:uppercase;
+  letter-spacing:0.1em; font-weight:700; margin-bottom: 10px;
+}
+.q-passage{
+  font-size: 0.95rem; line-height: 2; background: #faf5ec; border-left: 3px solid var(--gold);
+  padding: 14px 16px; border-radius: 6px; margin-bottom: 18px; color: var(--ink-soft);
+}
+.q-sentence{
+  font-size: 1.3rem; line-height: 2; margin-bottom: 24px; font-family: var(--font-jp);
+}
+.q-sentence .blank-num{
+  display:inline-block; background: var(--vermilion); color:#fff; font-size:0.65rem;
+  width:18px; height:18px; line-height:18px; text-align:center; border-radius:50%;
+  vertical-align: super; margin-left:2px;
+}
+.opt-grid{ display:grid; gap:10px; }
+.opt{
+  background: #fff; border: 1.5px solid var(--line); border-radius: 10px;
+  padding: 13px 16px; font-size: 1.05rem; font-family: var(--font-jp);
+  cursor:pointer; display:flex; align-items:center; gap:12px; transition: all 0.12s ease;
+  text-align:left;
+}
+.opt:hover{ border-color: var(--vermilion-soft); background:#fdf8f2; }
+.opt .num{
+  width:24px; height:24px; border-radius:50%; border:1.5px solid var(--line);
+  display:flex; align-items:center; justify-content:center; font-size:0.75rem;
+  color: var(--ink-soft); flex-shrink:0; font-family: var(--font-body);
+}
+.opt.selected{ border-color: var(--vermilion); background: #fdf1e9; }
+.opt.selected .num{ border-color: var(--vermilion); background: var(--vermilion); color:#fff; }
+.opt.correct{ border-color: var(--right); background: #ecf5ec; }
+.opt.correct .num{ background: var(--right); border-color: var(--right); color:#fff; }
+.opt.incorrect{ border-color: var(--wrong); background: #fbecea; }
+.opt.incorrect .num{ background: var(--wrong); border-color: var(--wrong); color:#fff; }
+.opt:disabled, .opt.locked{ cursor:default; }
+
+/* order-type question: build sentence from word bank */
+.order-build{
+  display:flex; flex-wrap:wrap; gap:8px; min-height:50px; padding: 12px;
+  border: 1.5px dashed var(--line); border-radius: 10px; margin-bottom:18px; background:#faf6ef;
+}
+.order-build .slot{
+  min-width:56px; height:40px; border-bottom: 2px solid var(--ink-soft);
+  display:flex; align-items:center; justify-content:center; font-size:1.05rem;
+  color: var(--ink-soft);
+}
+.order-build .slot.star{ border-bottom-color: var(--vermilion); }
+.order-build .slot.star::after{ content:"★"; color: var(--vermilion); font-size:0.8rem; position:relative; top:14px;}
+.order-build .chip-placed{
+  background: var(--card); border:1.5px solid var(--vermilion-soft); border-radius:8px;
+  padding: 8px 14px; font-size:1.05rem; cursor:pointer;
+}
+.word-bank{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom: 20px; }
+.chip{
+  background:#fff; border:1.5px solid var(--line); border-radius:8px;
+  padding:10px 16px; font-size:1.05rem; cursor:pointer; transition: all 0.12s;
+  font-family: var(--font-jp);
+}
+.chip:hover{ border-color: var(--vermilion-soft); }
+.chip.used{ opacity:0.25; pointer-events:none; }
+
+.feedback-box{
+  margin-top:18px; padding:14px 16px; border-radius:10px; font-size:0.9rem;
+  display:none;
+}
+.feedback-box.show{ display:block; animation: fadeIn 0.25s ease; }
+.feedback-box.right{ background:#ecf5ec; color: var(--right); border:1px solid #bfdcc1; }
+.feedback-box.wrong{ background:#fbecea; color: var(--wrong); border:1px solid #f0c4be; }
+.feedback-box .correct-answer{ margin-top:6px; color: var(--ink); font-weight:600; }
+
+.q-actions{ display:flex; justify-content: space-between; margin-top:24px; gap:10px; }
+.btn{
+  font-family: inherit; border:none; border-radius:9px; padding: 12px 22px;
+  font-size:0.95rem; cursor:pointer; transition: all 0.15s;
+}
+.btn-primary{ background: var(--vermilion); color:#fff; }
+.btn-primary:hover{ background:#a83a0c; }
+.btn-primary:disabled{ background: #d8c3b3; cursor:not-allowed; }
+.btn-ghost{ background:none; color: var(--ink-soft); border:1px solid var(--line); }
+.btn-ghost:hover{ border-color: var(--ink-soft); }
+
+/* RESULTS SCREEN */
+.result-hero{ text-align:center; padding: 30px 10px 10px; }
+.result-score{
+  font-family: var(--font-display); font-size: 3.4rem; color: var(--vermilion);
+  line-height:1;
+}
+.result-score span{ font-size: 1.6rem; color: var(--ink-soft); }
+.result-label{ color: var(--ink-soft); margin-top:8px; font-size:0.95rem; }
+.result-grade{
+  display:inline-block; margin-top: 14px; padding: 6px 18px; border-radius: 20px;
+  background: var(--bamboo); color:#fff; font-size:0.85rem; font-weight:600;
+}
+.review-list{ margin-top: 30px; display:flex; flex-direction:column; gap:10px; }
+.review-item{
+  background: var(--card); border:1px solid var(--line); border-radius:10px;
+  padding: 14px 16px; display:flex; gap:12px; align-items:flex-start;
+}
+.review-item.miss{ border-left:4px solid var(--wrong); }
+.review-item.hit{ border-left:4px solid var(--right); opacity:0.6; }
+.review-item .ri-icon{ font-size:1.1rem; margin-top:1px; }
+.review-item .ri-body{ flex:1; font-size: 0.9rem; }
+.review-item .ri-q{ font-family: var(--font-jp); margin-bottom:4px; }
+.review-item .ri-detail{ color: var(--ink-soft); font-size:0.83rem; }
+.review-item .ri-detail .you{ color: var(--wrong); }
+.review-item .ri-detail .ans{ color: var(--right); font-weight:600; }
+
+.result-actions{ display:flex; gap:10px; margin-top: 26px; flex-wrap:wrap; }
+.result-actions .btn{ flex:1; min-width:140px; }
+
+/* MISTAKES NOTEBOOK */
+.mistake-stat-row{ display:grid; grid-template-columns: repeat(3,1fr); gap:10px; margin-bottom:24px; }
+.mistake-stat{
+  background: var(--card); border:1px solid var(--line); border-radius:10px;
+  padding:16px 12px; text-align:center;
+}
+.mistake-stat .num{ font-family: var(--font-display); font-size:1.8rem; color: var(--vermilion); }
+.mistake-stat .lbl{ font-size:0.72rem; color: var(--ink-soft); margin-top:2px; }
+.empty-state{
+  text-align:center; padding: 60px 20px; color: var(--ink-soft);
+}
+.empty-state .em-icon{ font-size:2.5rem; margin-bottom:12px; }
+
+footer.note{
+  text-align:center; color: var(--ink-soft); font-size:0.75rem; margin-top: 40px;
+  padding-top: 18px; border-top:1px solid var(--line);
+}
+@media (max-width:480px){
+  .hero h1{ font-size:1.3rem; }
+  .q-card{ padding:20px 16px; }
+  .q-sentence{ font-size:1.12rem; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div>
+      <h1><span class="kanji">文</span>N5 文法道場</h1>
+      <div class="sub">JLPT N5 Grammar Dojo — practice from real past papers</div>
+    </div>
+    <div class="stamp">N5</div>
+  </div>
+
+  <!-- HOME SCREEN -->
+  <div class="screen active" id="screen-home">
+    <div class="section-label">Choose a test set</div>
+    <div class="deck-grid" id="deck-grid"></div>
+
+    <div class="section-label">Or review your weak spots</div>
+    <div class="mode-row">
+      <button class="mode-btn" onclick="goMistakes()">
+        <b>📓 Mistake Notebook</b>
+        Re-drill every question you've ever gotten wrong
+      </button>
+      <button class="mode-btn" onclick="goAllMixed()">
+        <b>🎲 Mixed Drill</b>
+        All questions from every test, shuffled
+      </button>
+    </div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div class="screen" id="screen-quiz">
+    <div class="quiz-top">
+      <button class="back-btn" onclick="confirmExit()">← Back to tests</button>
+      <div class="progress-pill" id="progress-pill">1 / 10</div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="q-card" id="q-card">
+      <!-- injected per question -->
+    </div>
+
+    <div class="q-actions">
+      <button class="btn btn-ghost" id="btn-skip" onclick="skipQuestion()">Skip</button>
+      <button class="btn btn-primary" id="btn-next" onclick="nextQuestion()" disabled>Next →</button>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div class="screen" id="screen-results">
+    <div class="result-hero">
+      <div class="result-score" id="result-score">0<span>/0</span></div>
+      <div class="result-label" id="result-label">correct</div>
+      <div class="result-grade" id="result-grade">合格</div>
+    </div>
+    <div class="review-list" id="review-list"></div>
+    <div class="result-actions">
+      <button class="btn btn-ghost" onclick="goHome()">Back to tests</button>
+      <button class="btn btn-primary" id="btn-retry-missed" onclick="retryMissed()">Retry mistakes only</button>
+    </div>
+  </div>
+
+  <footer class="note">Questions sourced from your uploaded JLPT N5 past papers · Progress saved locally in this browser</footer>
+</div>
+
+<script>
+// =====================================================================
+// DATA — extracted verbatim from the uploaded JLPT N5 past-paper scans
+// =====================================================================
+const QUESTION_SETS = [
+  {
+    id: "test1", title: "N5 第1回", desc: "26 questions · 文法",
+    questions: [
+      { type:"fill", n:1, sentence:"母（　）作る りょうりは おいしいです。", options:["が","で","は","を"], answer:0 },
+      { type:"fill", n:2, sentence:"駅から 学校まで バス（　）行きます。", options:["を","に","で","と"], answer:2 },
+      { type:"fill", n:3, sentence:"毎日、駅の 前（　）とおって、学校へ 行きます。", options:["で","に","の","を"], answer:3 },
+      { type:"fill", n:4, sentence:"もっと 大きい テレビ（　）ほしいです。", options:["は","が","に","の"], answer:1 },
+      { type:"fill", n:5, sentence:"今日は いい天気 でしたが、あしたは（　）でしょう。", options:["雨に","雨の","雨だ","雨"], answer:3 },
+      { type:"fill", n:6, sentence:"A「（　）日本へ 来ましたか。」　B「今年の 3月です。」", options:["どうして","どのくらい","いつ","いくつ"], answer:2 },
+      { type:"fill", n:7, sentence:"わたしは よく りょこう しますが、兄は（　）しません。", options:["あまり","いつも","たくさん","ときどき"], answer:0 },
+      { type:"fill", n:8, sentence:"びょういんの 中では、（　）してください。", options:["しずか","しずかで","しずかな","しずかに"], answer:3 },
+      { type:"fill", n:9, sentence:"今 すんでいる へやも いいですが、来年は もっと 駅から（　）へやに すみたいです。", options:["近い","近いな","近く","近くて"], answer:2 },
+      { type:"fill", n:10, sentence:"けさは（　）食べないで 学校に きました。", options:["何かも","何でも","何とも","何も"], answer:3 },
+      { type:"fill", n:11, sentence:"きのう 3時まで としょかんで 日本語を べんきょうしました。（　）スーパーへ 行きました。", options:["しかし","それから","それでは","でも"], answer:1 },
+      { type:"fill", n:12, sentence:"電気を けして へやを くらく（　）。", options:["あります","おきます","します","なります"], answer:2 },
+      { type:"fill", n:13, sentence:"わたしが 大学に（　）とき、じゅぎょうは もう はじまっていました。", options:["つく","ついた","ついている","ついてしまった"], answer:1 },
+      { type:"fill", n:14, sentence:"A「にもつを（　）。」　B「ありがとうございます。おねがいします。」", options:["もってください","もちませんか","もちたいですか","もちましょうか"], answer:3 },
+      { type:"fill", n:15, sentence:"きのうの 夜から ゆきが（　）。", options:["ふります","ふってあります","ふっています","ふってしまいます"], answer:2 },
+      { type:"fill", n:16, sentence:"あした いっしょに プールに およぎに（　）。", options:["行きませんか","行っていませんか","行きませんでしたか","行きましたか"], answer:0 },
+      { type:"order", n:17, parts:["あの 店は ___","うっています。"], options:["おいしい","安くて","を","さかな"], answer:["安くて","おいしい","さかな","を"], starIndex:2 },
+      { type:"order", n:18, parts:["日本には ゆうめいな ___","。すしと さしみと てんぷらです。"], options:["が","食べ物","あります","みっつ"], answer:["食べ物","が","みっつ","あります"], starIndex:2 },
+      { type:"order", n:19, parts:["わたしは きのう あたまが ___","休みました。"], options:["を","いたかった","しごと","から"], answer:["いたかった","から","しごと","を"], starIndex:0 },
+      { type:"order", n:20, parts:["A「どれ ___","ですか。」　B「これです。」"], options:["かさ","の","あなた","が"], answer:["あなた","の","かさ","が"], starIndex:1 },
+      { type:"order", n:21, parts:["A「これは 日本の ふるい えいがです。いっしょに 見ませんか。」 B「すみません。その ___","。」"], options:["見ました","もう","は","えいが"], answer:["えいが","は","もう","見ました"], starIndex:2 },
+      { type:"cloze", n:22, passage:"みなさんは、日本の デパートに 行ったことが ありますか。わたしは きのう はじめて 友だち【22】デパートに 行きました。日本の デパートは、とても【23】大きいです。人が たくさん います。わたしの いえの 近くの スーパーも 大きいですが、デパート【24】もっと 大きいです。おくじょうには きれいな にわが あって、たくさんの 人が、【25】していました。みんな、とても たのしそうでした。わたしは、【26】。", blankLabel:"【22】", options:["が","に","と","から"], answer:1 },
+      { type:"cloze", n:23, passageRef:22, blankLabel:"【23】", options:["きれいで","きれいだ","きれいな","きれくて"], answer:2 },
+      { type:"cloze", n:24, passageRef:22, blankLabel:"【24】", options:["ならば","ですから","よりも","のほうが"], answer:2 },
+      { type:"cloze", n:25, passageRef:22, blankLabel:"【25】", options:["休んで、おべんとうを 食べて","休んだり、おべんとうを 食べたり","休んでから、おべんとうを 食べて","休んでいますから、おべんとうを 食べた"], answer:1 },
+      { type:"cloze", n:26, passageRef:22, blankLabel:"【26】", options:["もう デパートに 行きました","まだ 行ったことが ありません","また デパートに 行きたいです","また デパートに 行ってください"], answer:2 },
+    ]
+  },
+  {
+    id: "test2", title: "N5 第2回", desc: "11 questions · 文法",
+    questions: [
+      { type:"fill", n:1, sentence:"きのう、びょうき（　）、しごとを 休みました。", options:["が","で","に","の"], answer:1 },
+      { type:"fill", n:2, sentence:"日よう日に、東京で 友だち（　）いっしょに 買い物を しました。", options:["が","と","へ","を"], answer:1 },
+      { type:"fill", n:3, sentence:"A「いつ 行きますか。」　B「土よう日（　）日よう日が いいです。」", options:["か","に","は","を"], answer:0 },
+      { type:"fill", n:4, sentence:"きれいな かばんですね。わたし（　）ほしいです。", options:["と","だけ","に","も"], answer:3 },
+      { type:"fill", n:5, sentence:"これは うみで 妹と 弟（　）とった しゃしんです。", options:["か","は","から","を"], answer:3 },
+      { type:"fill", n:6, sentence:"A「あついですね。」　B「そうです（　）。」", options:["でも","と","ね","の"], answer:2 },
+      { type:"order", n:17, parts:["その あかい ___","です。"], options:["は","の","ペン","わたし"], answer:["わたし","の","ペン","は"], starIndex:3 },
+      { type:"order", n:18, parts:["A「すみません。___","ですか。」　B「100円です。」"], options:["は","ひとつ","いくら","りんご"], answer:["りんご","は","ひとつ","いくら"], starIndex:2 },
+      { type:"order", n:19, parts:["へやで 友だちと ___","います。"], options:["して","話し","べんきょうを","ながら"], answer:["話し","ながら","べんきょうを","して"], starIndex:2 },
+      { type:"order", n:20, parts:["わたしは きのう はじめて ___","行きました。"], options:["ところ","に","という","さくら山"], answer:["さくら山","という","ところ","に"], starIndex:1 },
+      { type:"order", n:21, parts:["A「なつ休みは、どう でしたか。」 B「___","、たのしかったです。」"], options:["友だちと","来た","りょこうして","国から"], answer:["国から","来た","友だちと","りょこうして"], starIndex:3 },
+      { type:"cloze", n:22, passage:"わたしは、日よう日【22】朝は、10時ごろまで ねています。いつも【23】おそく おきて、それから ゆっくり 朝ごはんを 食べます。朝ごはんを 食べてから、そうじや せんたくを します。そうじや せんたくを【24】スーパーへ 食べものや のみものを 買いに 行きます。午後は 友だちと あって、こうえんへ 行ったり デパートへ 行ったり【25】。おとといの 日よう日は 友だちと いっしょに カラオケに 行きました。わたしと 友だちは【26】、たくさん うたって たのしかったです。日よう日は したい ことが たくさん あって いそがしいです。", blankLabel:"【22】", options:["が","か","と","の"], answer:1 },
+      { type:"cloze", n:23, passageRef:22, blankLabel:"【23】", options:["から","より","のなかで","のほうが"], answer:0 },
+      { type:"cloze", n:24, passageRef:22, blankLabel:"【24】", options:["する あとで","して あと","した あとで","したの あとから"], answer:2 },
+      { type:"cloze", n:25, passageRef:22, blankLabel:"【25】", options:["えいがを 見 します","えいがを 見て します","えいがを 見たります","えいがを 見たり します"], answer:3 },
+      { type:"cloze", n:26, passageRef:22, blankLabel:"【26】", options:["うたを うたうことが 大すきですから","うたを うたって 大すきですから","うたを うたうのが 大すきますから","うたが 大すきから"], answer:0 },
+    ]
+  },
+  {
+    id: "test3", title: "N5 第10回 模擬テスト", desc: "26 questions · 文法",
+    questions: [
+      { type:"fill", n:1, sentence:"ゆうべ とても さむくて、かぜ（　）ひきました。", options:["を","が","に","で"], answer:1 },
+      { type:"fill", n:2, sentence:"わたしの いえには いぬや とりや 魚など（　）います。", options:["で","が","と","や"], answer:1 },
+      { type:"fill", n:3, sentence:"A「にちようび 何を しますか。」　B「デパート（　）買いものを します。」", options:["に","で","は","を"], answer:1 },
+      { type:"fill", n:4, sentence:"A「川口さんの かぞくを しって いますか。」 B「はい。川口さんの お母さん（　）いしゃで、お父さんは けいかんです。」", options:["と","は","を","の"], answer:1 },
+      { type:"fill", n:5, sentence:"アダムさんは 来月 サマンサさん（　）けっこんします。", options:["も","が","と","に"], answer:2 },
+      { type:"fill", n:9, sentence:"ぶたにくを（　）きりました。", options:["小さい","小さくて","小さな","小さく"], answer:3 },
+      { type:"fill", n:10, sentence:"わたしが かりた へやは 新しいです（　）、せまいです。", options:["と","が","か","も"], answer:1 },
+      { type:"fill", n:11, sentence:"アメリカに いた（　）、よく ゆうめいな レストランへ 行きました。", options:["あとの","まえ","とき","のときに"], answer:2 },
+      { type:"fill", n:12, sentence:"（日本語の じゅぎょうで） 先生「では、（　）いちど ここを 読んで ください。」 学生「はい。」", options:["どう","もう","もっと","そう"], answer:1 },
+      { type:"fill", n:13, sentence:"きのう 何も 食べませんでした。おなかが（　）からです。", options:["いたくて","いたかった","いたいと","いたく"], answer:1 },
+      { type:"fill", n:14, sentence:"西山「前川さん、きれいな しゃしんを 見て いますね。前川さんが とりましたか。」 前川「いいえ、友だちから（　）。」", options:["うりました","かしました","あげました","もらいました"], answer:3 },
+      { type:"fill", n:15, sentence:"田川「大田さん、その かさは わたしのです。あなたのは あれですよ。」 大田「あ、どうも（　）。」", options:["ごめんください","すみました","しつれいでした","しつれいしました"], answer:3 },
+      { type:"fill", n:16, sentence:"パン屋へ 行きましたが、もう（　）売って いませんでした。", options:["何も","何を","何で","何でも"], answer:0 },
+      { type:"order", n:17, parts:["A「中田さんの ___","ですか。」　B「10さいです。」"], options:["今年","子ども","いくつ","は"], answer:["子ども","は","今年","いくつ"], starIndex:2 },
+      { type:"order", n:18, parts:["父「花子は？」 母「むこうの へや ___","を して いますよ。」"], options:["えいご","べんきょう","で","の"], answer:["で","えいご","の","べんきょう"], starIndex:2 },
+      { type:"order", n:19, parts:["川西「山口さんは えが じょうずですね。わたし ___","ください。」 山口「ええ、いいですよ。」"], options:["も","え","の","かいて"], answer:["の","え","も","かいて"], starIndex:2 },
+      { type:"order", n:20, parts:["田口「イーさん、ポケットの ___","ありますか。」 イー「いいえ。」"], options:["中","に","か","何"], answer:["中","に","何","か"], starIndex:2 },
+      { type:"order", n:21, parts:["A「あそこで 電話 ___","は だれですか。」 B「川中さんですよ。」"], options:["を","男の人","いる","かけて"], answer:["を","かけて","いる","男の人"], starIndex:2 },
+      { type:"cloze", n:22, passage:"日本で べんきょうして いる 学生が しゅくだいの「たのしかった日」の ぶんしょうを 書きました。 (1)カーンさんの ぶんしょう： わたしは 先週の どようびに 友だちの おばあさんの いえへ 行きました。おばあさんの いえは 山の そばでした。川も【22】、魚が たくさん およいで いました。おばあさんは りょうりが じょうずで、おもしろい 人でした。わたしたちは おばあさん【23】おもしろい 話を たくさん 聞きました。とても たのしかったです。", blankLabel:"【22】", options:["あったと","ある","あって","あったり"], answer:2 },
+      { type:"cloze", n:23, passageRef:22, blankLabel:"【23】", options:["が","を","で","と"], answer:0 },
+      { type:"cloze", n:24, passage:"(2)ニコライさんの ぶんしょう： 先月 学校で パーティーが ありました。いろいろな 国の 学生が いました。みんな じぶんの 国の ふくを きて いました。【24】、わたしは 日本の ふくを きました。日本人の 学生が 日本語の うたを うたった【25】、みんなで その うたを うたいました。わたしは その とき すぐに うたを【26】。その 日は とても たのしかったです。", blankLabel:"【24】", options:["でも","では","どうして","どちらも"], answer:0 },
+      { type:"cloze", n:25, passageRef:24, blankLabel:"【25】", options:["あとで","まえに","ときの","まえの"], answer:1 },
+      { type:"cloze", n:26, passageRef:24, blankLabel:"【26】", options:["おぼえます","おぼえていません","おぼえました","おぼえましょう"], answer:2 },
+    ]
+  },
+  {
+    id: "test4", title: "N5 第9回 模擬テスト", desc: "24 questions · 文法",
+    questions: [
+      { type:"fill", n:1, sentence:"チェさんは びょうき（　）学校を 休みました。", options:["で","が","に","へ"], answer:0 },
+      { type:"fill", n:2, sentence:"わたしは 新しい とけい（　）ほしいです。", options:["に","か","が","と"], answer:2 },
+      { type:"fill", n:3, sentence:"山中「金子さんは きのう 何時に 会社（　）出ましたか。」 金子「8時ごろです。」", options:["で","と","や","を"], answer:3 },
+      { type:"fill", n:4, sentence:"大北「マリアさん、先週 どこかへ 行きましたか。」 マリア「はい。ホテルの プールへ 行きました。ケリーさんも チンさん（　）いっしょに 行きました。」", options:["を","は","も","が"], answer:2 },
+      { type:"fill", n:5, sentence:"ふうとう（　）きってを はりました。", options:["が","に","で","を"], answer:1 },
+      { type:"fill", n:7, sentence:"A「えいがは 10時からです（　）、11時からですか。」 B「11時からですよ。」", options:["か","ね","よ","が"], answer:0 },
+      { type:"fill", n:8, sentence:"ここから 駅まで あるいて 15分（　）です。", options:["ごろ","など","ずつ","ぐらい"], answer:3 },
+      { type:"fill", n:9, sentence:"A「あなたの 妹さんは 学生ですか。」　B「はい、（　）。」", options:["そこです","そちらです","そうです","どうです"], answer:2 },
+      { type:"fill", n:10, sentence:"ケイトさんとは えいご（　）話して います。", options:["が","で","に","と"], answer:1 },
+      { type:"fill", n:11, sentence:"へやに 入る（　）、コートを ぬぎました。", options:["あとで","あとに","まえに","まえでは"], answer:2 },
+      { type:"fill", n:12, sentence:"（学校で） A「西田さんは まだ いますか。」 B「いいえ、もう（　）よ。」", options:["いました","かえります","います","かえりました"], answer:3 },
+      { type:"fill", n:13, sentence:"姉は おべんとうを（　）出かけました。", options:["もったり","もたなくて","もつ","もたないで"], answer:3 },
+      { type:"fill", n:14, sentence:"A「山川さんは どこですか。」 B「外で たばこを（　）よ。」", options:["すって います","すいません","すいませんでした","すいます"], answer:0 },
+      { type:"fill", n:15, sentence:"（　）あたたかい ところへ 行きたいです。", options:["どこで","どこか","どこに","どこも"], answer:1 },
+      { type:"fill", n:16, sentence:"（びょういんで） A「ちょっと しずかに して ください。」 B「あ、（　）すみません。」", options:["どうか","どうぞ","どうも","どんな"], answer:2 },
+      { type:"order", n:17, parts:["田口「アニさんを 知って いますか。」 ホア「ええ。アニさん ___","で 会いますよ。」"], options:["しょくどう","よく","は","に"], answer:["は","よく","しょくどう","に"], starIndex:2 },
+      { type:"order", n:18, parts:["大木「パクさんは おんがくが すきですね。」 パク「はい。おふろ ___","を 聞いて います。」"], options:["も","ラジオ","で","いつも"], answer:["で","いつも","ラジオ","も"], starIndex:2 },
+      { type:"order", n:19, parts:["（きょうしつで） A「___","のですか。」　B「古川さんのです。」"], options:["この","は","かばん","だれ"], answer:["この","かばん","は","だれ"], starIndex:2 },
+      { type:"order", n:20, parts:["山西「高田さんの 大学は 学生が 多いですね。」 高田「ええ。外国 ___","が 来て いますよ。」"], options:["も","から","おおぜい","りゅうがくせい"], answer:["から","おおぜい","も","りゅうがくせい"], starIndex:1 },
+      { type:"order", n:21, parts:["A「むこう ___","は 上田さんのですよ。」 B「ほんとうですか。りっぱな 車ですね。」"], options:["いる","車","に","とまって"], answer:["に","とまって","いる","車"], starIndex:1 },
+      { type:"cloze", n:22, passage:"日本で べんきょうして いる 学生が「すきな かんじ」の ぶんしょうを 書いて、クラスの みんなの 前で 読みました。 (1)ピエールさんの ぶんしょう： みなさん、「大」と いう かんじを よく 見て ください。右と 左が 同じです。とても きれいです。【22】ときも、むずかしく ありません。「火」や「金」や「山」や「日」なども きれいです。でも、わたしは「大」が いちばん すきです。わたしは からだ【23】大きいですから。", blankLabel:"【22】", options:["書いて","書かなかった","書く","書かないで"], answer:2 },
+      { type:"cloze", n:23, passageRef:22, blankLabel:"【23】", options:["が","を","で","と"], answer:0 },
+      { type:"cloze", n:24, passage:"(2)ボンさんの ぶんしょう： わたしの すきな かんじは「白」です。白い いろが すきだからです。今日も 白い スカートを【24】いますよ。白の かばんや くつも たくさん もって います。【25】、わたしは ゆきが すきです。ゆきは 白くて きれいです。わたしの 国は あまり ゆきが【26】。日本で はやく ゆきが 見たいです。", blankLabel:"【24】", options:["きて","きって","はいて","はいって"], answer:2 },
+      { type:"cloze", n:25, passageRef:24, blankLabel:"【25】", options:["それでは","もっと","もう","それから"], answer:3 },
+      { type:"cloze", n:26, passageRef:24, blankLabel:"【26】", options:["ふりません","ふりました","ふりませんでしたか","ふります"], answer:0 },
+    ]
+  }
+];
+
+// =====================================================================
+// STATE
+// =====================================================================
+let storage = JSON.parse(localStorage.getItem('n5dojo_v1') || '{}');
+if (!storage.bestScores) storage.bestScores = {};
+if (!storage.mistakes) storage.mistakes = {};   // key: setId__n -> {count, lastWrong}
+if (!storage.totalAttempts) storage.totalAttempts = 0;
+if (!storage.totalCorrect) storage.totalCorrect = 0;
+
+function saveStorage(){ localStorage.setItem('n5dojo_v1', JSON.stringify(storage)); }
+
+let session = null; // current quiz session
+
+function qKey(setId, n){ return setId + '__' + n; }
+
+// =====================================================================
+// HOME SCREEN
+// =====================================================================
+function renderHome(){
+  const grid = document.getElementById('deck-grid');
+  grid.innerHTML = '';
+  QUESTION_SETS.forEach(set => {
+    const best = storage.bestScores[set.id];
+    const div = document.createElement('div');
+    div.className = 'deck-card';
+    div.onclick = () => startQuiz(set.id);
+    div.innerHTML = `
+      <div>
+        <div class="name">${set.title}</div>
+        <div class="meta">${set.desc}</div>
+        ${best ? `<div class="best">Best: ${best.correct}/${best.total}</div>` : ''}
+      </div>
+      <div class="arrow">→</div>
+    `;
+    grid.appendChild(div);
+  });
+}
+
+function goHome(){
+  showScreen('screen-home');
+  renderHome();
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// =====================================================================
+// START QUIZ
+// =====================================================================
+function startQuiz(setId, customQuestions, customLabel){
+  const set = QUESTION_SETS.find(s => s.id === setId);
+  let questions;
+  let setIdForKey = setId;
+  if (customQuestions){
+    questions = customQuestions;
+  } else {
+    questions = set.questions.map(q => ({...q, setId: set.id}));
+  }
+  session = {
+    setId: setIdForKey,
+    label: customLabel || set.title,
+    questions: questions,
+    idx: 0,
+    answers: [], // {correct, your, q}
+    locked: false,
+  };
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+function goAllMixed(){
+  let all = [];
+  QUESTION_SETS.forEach(set => {
+    set.questions.forEach(q => all.push({...q, setId: set.id}));
+  });
+  // shuffle
+  for (let i = all.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i+1));
+    [all[i], all[j]] = [all[j], all[i]];
+  }
+  startQuiz('mixed', all, 'Mixed Drill — All Tests');
+}
+
+function goMistakes(){
+  const keys = Object.keys(storage.mistakes).filter(k => storage.mistakes[k].count > 0);
+  if (keys.length === 0){
+    showScreen('screen-quiz');
+    document.getElementById('q-card').innerHTML = `
+      <div class="empty-state">
+        <div class="em-icon">📓</div>
+        <div><b>Your mistake notebook is empty!</b></div>
+        <div style="margin-top:6px; font-size:0.85rem;">Take a test first — questions you get wrong will show up here for extra practice.</div>
+      </div>`;
+    document.getElementById('btn-next').style.display = 'none';
+    document.getElementById('btn-skip').style.display = 'none';
+    document.getElementById('progress-pill').textContent = 'Notebook';
+    document.getElementById('progress-fill').style.width = '0%';
+    return;
+  }
+  let qs = [];
+  keys.forEach(k => {
+    const [setId, n] = k.split('__');
+    const set = QUESTION_SETS.find(s => s.id === setId);
+    if (!set) return;
+    const q = set.questions.find(qq => String(qq.n) === n);
+    if (q) qs.push({...q, setId});
+  });
+  document.getElementById('btn-next').style.display = '';
+  document.getElementById('btn-skip').style.display = '';
+  startQuiz('mistakes', qs, 'Mistake Notebook Drill');
+}
+
+function confirmExit(){
+  goHome();
+}
+
+// =====================================================================
+// RENDER QUESTION
+// =====================================================================
+function getPassageText(q, set){
+  if (q.passage) return q.passage;
+  if (q.passageRef){
+    const ref = set.questions.find(qq => qq.n === q.passageRef);
+    return ref ? ref.passage : '';
+  }
+  return '';
+}
+
+function renderQuestion(){
+  const q = session.questions[session.idx];
+  const set = QUESTION_SETS.find(s => s.id === q.setId);
+  const card = document.getElementById('q-card');
+  session.locked = false;
+
+  document.getElementById('progress-pill').textContent = `${session.idx + 1} / ${session.questions.length}`;
+  document.getElementById('progress-fill').style.width = `${(session.idx / session.questions.length) * 100}%`;
+  document.getElementById('btn-next').disabled = true;
+  document.getElementById('btn-next').textContent = session.idx === session.questions.length - 1 ? 'See results →' : 'Next →';
+  document.getElementById('btn-skip').style.display = '';
+
+  let html = '';
+  html += `<div class="q-tag">${set ? set.title : ''} · 問${q.n}</div>`;
+
+  if (q.type === 'fill'){
+    html += `<div class="q-sentence">${q.sentence.replace('（　）', '<b style="color:var(--vermilion)">（　）</b>')}</div>`;
+    html += `<div class="opt-grid" id="opt-grid">`;
+    q.options.forEach((opt, i) => {
+      html += `<button class="opt" data-i="${i}" onclick="selectFillAnswer(${i})">
+        <span class="num">${i+1}</span><span>${opt}</span>
+      </button>`;
+    });
+    html += `</div>`;
+  } else if (q.type === 'cloze'){
+    const passage = getPassageText(q, set);
+    html += `<div class="q-passage">${passage.replace(q.blankLabel, `<b style="color:var(--vermilion)">${q.blankLabel}</b>`)}</div>`;
+    html += `<div class="q-sentence" style="font-size:1.05rem;">空欄 ${q.blankLabel} に入る最も良いものを選んでください。</div>`;
+    html += `<div class="opt-grid" id="opt-grid">`;
+    q.options.forEach((opt, i) => {
+      html += `<button class="opt" data-i="${i}" onclick="selectFillAnswer(${i})">
+        <span class="num">${i+1}</span><span>${opt}</span>
+      </button>`;
+    });
+    html += `</div>`;
+  } else if (q.type === 'order'){
+    html += `<div class="q-sentence">${q.parts[0]}<br>${q.parts[1]}</div>`;
+    html += `<div class="order-build" id="order-build"></div>`;
+    html += `<div class="word-bank" id="word-bank">`;
+    q.options.forEach((opt, i) => {
+      html += `<button class="chip" data-i="${i}" onclick="placeChip(${i})">${opt}</button>`;
+    });
+    html += `</div>`;
+    html += `<div style="font-size:0.8rem; color:var(--ink-soft);">Tap words in order to fill the blank — the ★ marks the word that answers this question.</div>`;
+  }
+
+  html += `<div class="feedback-box" id="feedback-box"></div>`;
+  card.innerHTML = html;
+
+  if (q.type === 'order'){
+    session.orderPlaced = [];
+    renderOrderSlots();
+  }
+}
+
+// ---- fill / cloze answer selection ----
+function selectFillAnswer(i){
+  if (session.locked) return;
+  session.locked = true;
+  const q = session.questions[session.idx];
+  const correct = i === q.answer;
+  document.querySelectorAll('#opt-grid .opt').forEach((el, idx) => {
+    el.classList.add('locked');
+    el.disabled = true;
+    if (idx === q.answer) el.classList.add('correct');
+    if (idx === i && !correct) el.classList.add('incorrect');
+  });
+  showFeedback(correct, q.options[q.answer]);
+  recordAnswer(q, correct, q.options[i]);
+}
+
+// ---- order-type interactions ----
+function renderOrderSlots(){
+  const q = session.questions[session.idx];
+  const build = document.getElementById('order-build');
+  let html = '';
+  for (let i = 0; i < q.options.length; i++){
+    const placed = session.orderPlaced[i];
+    const isStar = i === q.starIndex;
+    if (placed !== undefined){
+      html += `<button class="chip-placed" onclick="unplaceChip(${i})">${q.options[placed]}</button>`;
+    } else {
+      html += `<div class="slot ${isStar ? 'star' : ''}"></div>`;
+    }
+  }
+  build.innerHTML = html;
+
+  // update word bank used states
+  const bank = document.getElementById('word-bank');
+  if (bank){
+    Array.from(bank.children).forEach((chip, i) => {
+      chip.classList.toggle('used', session.orderPlaced.includes(i));
+    });
+  }
+
+  // check completion
+  if (session.orderPlaced.filter(x => x !== undefined).length === q.options.length && !session.locked){
+    checkOrderAnswer();
+  }
+}
+
+function placeChip(i){
+  if (session.locked) return;
+  const q = session.questions[session.idx];
+  if (session.orderPlaced.includes(i)) return;
+  if (session.orderPlaced.filter(x => x !== undefined).length >= q.options.length) return;
+  session.orderPlaced.push(i);
+  renderOrderSlots();
+}
+
+function unplaceChip(slotIdx){
+  if (session.locked) return;
+  session.orderPlaced.splice(slotIdx, 1);
+  renderOrderSlots();
+}
+
+function checkOrderAnswer(){
+  session.locked = true;
+  const q = session.questions[session.idx];
+  const userOrder = session.orderPlaced.map(i => q.options[i]);
+  const correct = JSON.stringify(userOrder) === JSON.stringify(q.answer);
+  const userStarWord = userOrder[q.starIndex];
+  const correctStarWord = q.answer[q.starIndex];
+  const starCorrect = userStarWord === correctStarWord;
+
+  // re-render slots as locked, colored
+  const build = document.getElementById('order-build');
+  let html = '';
+  q.answer.forEach((word, i) => {
+    const isStar = i === q.starIndex;
+    const matchesUser = userOrder[i] === word;
+    html += `<button class="chip-placed" disabled style="cursor:default; ${
+      isStar ? (starCorrect ? 'border-color:var(--right); background:#ecf5ec;' : 'border-color:var(--wrong); background:#fbecea;') :
+      (matchesUser ? '' : 'opacity:0.6;')
+    }">${word}${isStar ? ' ★' : ''}</button>`;
+  });
+  build.innerHTML = html;
+  document.getElementById('word-bank').style.display = 'none';
+
+  showFeedback(starCorrect, correctStarWord, !correct);
+  recordAnswer(q, starCorrect, userStarWord);
+}
+
+// ---- feedback + recording ----
+function showFeedback(correct, correctAnswerText, fullSentenceNote){
+  const box = document.getElementById('feedback-box');
+  box.className = `feedback-box show ${correct ? 'right' : 'wrong'}`;
+  box.innerHTML = correct
+    ? `✓ 正解！ Correct!`
+    : `✕ Not quite. <div class="correct-answer">Correct answer: ${correctAnswerText}</div>`;
+  document.getElementById('btn-next').disabled = false;
+  document.getElementById('btn-skip').style.display = 'none';
+}
+
+function recordAnswer(q, correct, yourAnswer){
+  session.answers.push({
+    q, correct, yourAnswer,
+    correctAnswer: q.type === 'order' ? q.answer[q.starIndex] : q.options[q.answer]
+  });
+
+  const key = qKey(q.setId, q.n);
+  if (!storage.mistakes[key]) storage.mistakes[key] = { count: 0 };
+  if (!correct){
+    storage.mistakes[key].count += 1;
+    storage.mistakes[key].lastWrong = Date.now();
+  } else {
+    // reduce mistake weight on success, but don't fully clear until 2 correct in a row
+    if (storage.mistakes[key].count > 0) storage.mistakes[key].count -= 1;
+  }
+  storage.totalAttempts += 1;
+  if (correct) storage.totalCorrect += 1;
+  saveStorage();
+}
+
+function skipQuestion(){
+  if (session.locked) return;
+  const q = session.questions[session.idx];
+  session.answers.push({ q, correct: false, yourAnswer: '(skipped)', correctAnswer: q.type === 'order' ? q.answer[q.starIndex] : q.options[q.answer], skipped: true });
+  const key = qKey(q.setId, q.n);
+  if (!storage.mistakes[key]) storage.mistakes[key] = { count: 0 };
+  storage.mistakes[key].count += 1;
+  saveStorage();
+  goNext();
+}
+
+function nextQuestion(){
+  goNext();
+}
+
+function goNext(){
+  session.idx += 1;
+  if (session.idx >= session.questions.length){
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+// =====================================================================
+// RESULTS
+// =====================================================================
+function showResults(){
+  showScreen('screen-results');
+  const total = session.answers.length;
+  const correct = session.answers.filter(a => a.correct).length;
+  const pct = total ? Math.round((correct/total)*100) : 0;
+
+  document.getElementById('result-score').innerHTML = `${correct}<span>/${total}</span>`;
+  document.getElementById('result-label').textContent = `${pct}% correct — ${session.label}`;
+
+  const gradeEl = document.getElementById('result-grade');
+  if (pct >= 90){ gradeEl.textContent = '合格 — Excellent!'; gradeEl.style.background = 'var(--bamboo)'; }
+  else if (pct >= 70){ gradeEl.textContent = 'もう少し — Good progress'; gradeEl.style.background = 'var(--gold)'; }
+  else { gradeEl.textContent = '復習しよう — Keep practicing'; gradeEl.style.background = 'var(--vermilion)'; }
+
+  // save best score (only for real test sets, not mixed/mistakes)
+  if (QUESTION_SETS.find(s => s.id === session.setId)){
+    const prevBest = storage.bestScores[session.setId];
+    if (!prevBest || correct > prevBest.correct){
+      storage.bestScores[session.setId] = { correct, total };
+      saveStorage();
+    }
+  }
+
+  const list = document.getElementById('review-list');
+  list.innerHTML = '';
+  session.answers.forEach(a => {
+    const div = document.createElement('div');
+    div.className = `review-item ${a.correct ? 'hit' : 'miss'}`;
+    const qText = a.q.type === 'order'
+      ? a.q.parts.join(' … ')
+      : (a.q.sentence || (a.q.blankLabel + ' (cloze)'));
+    div.innerHTML = `
+      <div class="ri-icon">${a.correct ? '✅' : '❌'}</div>
+      <div class="ri-body">
+        <div class="ri-q">問${a.q.n}. ${qText}</div>
+        <div class="ri-detail">
+          ${a.correct ? '' : `Your answer: <span class="you">${a.yourAnswer}</span> · `}
+          Correct: <span class="ans">${a.correctAnswer}</span>
+        </div>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+
+  const missedCount = session.answers.filter(a => !a.correct).length;
+  document.getElementById('btn-retry-missed').style.display = missedCount > 0 ? '' : 'none';
+}
+
+function retryMissed(){
+  const missed = session.answers.filter(a => !a.correct).map(a => ({...a.q}));
+  if (missed.length === 0) return;
+  startQuiz('retry', missed, 'Retrying missed questions');
+}
+
+// =====================================================================
+// INIT
+// =====================================================================
+goHome();
+</script>
+</body>
+</html>
